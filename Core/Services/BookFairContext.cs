@@ -30,6 +30,15 @@ public class BookFairContext
             PurchaseDao, PublisherDao, BookAuthorDao, WishlistItemDao);
         PublisherService = new PublisherService(PublisherDao, AuthorDao, BookDao);
 
+        AddressDao.AddressSubject.Subscribe(LinkService);
+        AuthorDao.AuthorSubject.Subscribe(LinkService);
+        BookDao.BookSubject.Subscribe(LinkService);
+        VisitorDao.VisitorSubject.Subscribe(LinkService);
+        PurchaseDao.PurchaseSubject.Subscribe(LinkService);
+        PublisherDao.PublisherSubject.Subscribe(LinkService);
+        BookAuthorDao.BookAuthorSubject.Subscribe(LinkService);
+        WishlistItemDao.WishlistItemSubject.Subscribe(LinkService);
+
         LinkService.LinkAll();
     }
 }

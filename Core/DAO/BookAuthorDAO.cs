@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -12,10 +13,13 @@ public class BookAuthorDAO
     private readonly List<BookAuthor> _bookAuthors;
     private readonly Storage<BookAuthor> _storage;
 
+    public Subject BookAuthorSubject;
+
     public BookAuthorDAO()
     {
         _storage = new Storage<BookAuthor>("book_authors.txt");
         _bookAuthors = _storage.Load();
+        BookAuthorSubject = new Subject();
     }
 
     public BookAuthor AddBookAuthor(BookAuthor bookAuthor)
@@ -27,6 +31,7 @@ public class BookAuthorDAO
 
         _bookAuthors.Add(bookAuthor);
         _storage.Save(_bookAuthors);
+        BookAuthorSubject.NotifyObservers();
         return bookAuthor;
     }
 
@@ -40,6 +45,7 @@ public class BookAuthorDAO
 
         _bookAuthors.Remove(bookAuthor);
         _storage.Save(_bookAuthors);
+        BookAuthorSubject.NotifyObservers();
         return bookAuthor;
     }
 

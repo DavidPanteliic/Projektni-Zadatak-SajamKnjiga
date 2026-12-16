@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -12,10 +13,13 @@ public class WishlistItemDAO
     private readonly List<WishlistItem> _wishlistItems;
     private readonly Storage<WishlistItem> _storage;
 
+    public Subject WishlistItemSubject;
+
     public WishlistItemDAO()
     {
         _storage = new Storage<WishlistItem>("wishlist.txt");
         _wishlistItems = _storage.Load();
+        WishlistItemSubject = new Subject();
     }
 
     public WishlistItem AddWishlistItem(WishlistItem wishlistItem)
@@ -27,6 +31,7 @@ public class WishlistItemDAO
 
         _wishlistItems.Add(wishlistItem);
         _storage.Save(_wishlistItems);
+        WishlistItemSubject.NotifyObservers();
         return wishlistItem;
     }
 
@@ -40,6 +45,7 @@ public class WishlistItemDAO
 
         _wishlistItems.Remove(wishlistItem);
         _storage.Save(_wishlistItems);
+        WishlistItemSubject.NotifyObservers();
         return wishlistItem;
     }
 

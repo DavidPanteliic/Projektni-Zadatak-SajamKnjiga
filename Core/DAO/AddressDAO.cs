@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -13,11 +14,14 @@ public class AddressDAO
     private readonly Storage<Address> _storage;
     private int _nextId;
 
+    public Subject AddressSubject;
+
     public AddressDAO()
     {
         _storage = new Storage<Address>("addresses.txt");
         _addresses = _storage.Load();
         _nextId = _addresses.Count == 0 ? 0 : _addresses.Max(a => a.Id) + 1;
+        AddressSubject = new Subject();
     }
 
     private int GenerateId()
@@ -32,6 +36,7 @@ public class AddressDAO
         address.Id = GenerateId();
         _addresses.Add(address);
         _storage.Save(_addresses);
+        AddressSubject.NotifyObservers();
         return address;
     }
 
@@ -51,6 +56,7 @@ public class AddressDAO
         oldAddress.Country = address.Country;
 
         _storage.Save(_addresses);
+        AddressSubject.NotifyObservers();
         return oldAddress;
     }
 
@@ -64,6 +70,7 @@ public class AddressDAO
 
         _addresses.Remove(address);
         _storage.Save(_addresses);
+        AddressSubject.NotifyObservers();
         return address;
     }
 
