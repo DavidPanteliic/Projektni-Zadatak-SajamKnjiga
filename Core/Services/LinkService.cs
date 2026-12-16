@@ -1,5 +1,6 @@
 using BookFair.Core.DAO;
 using BookFair.Core.Models;
+using BookFair.Core.Observer;
 
 namespace BookFair.Core.Services;
 
@@ -7,7 +8,7 @@ namespace BookFair.Core.Services;
 // U fajlovima se cuvaju samo ID-jevi, a ova klasa iz njih puni liste u modelima.
 // LinkAll se poziva pri pokretanju i posle svake izmene podataka,
 // pa liste uvek odgovaraju onome sto je u fajlovima.
-public class LinkService
+public class LinkService : IObserver
 {
     private readonly AddressDAO _addressDao;
     private readonly AuthorDAO _authorDao;
@@ -29,6 +30,11 @@ public class LinkService
         _publisherDao = publisherDao;
         _bookAuthorDao = bookAuthorDao;
         _wishlistItemDao = wishlistItemDao;
+    }
+
+    public void Update()
+    {
+        LinkAll();
     }
 
     public void LinkAll()

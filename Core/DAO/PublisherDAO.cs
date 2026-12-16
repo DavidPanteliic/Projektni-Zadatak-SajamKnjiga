@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -13,11 +14,14 @@ public class PublisherDAO
     private readonly Storage<Publisher> _storage;
     private int _nextId;
 
+    public Subject PublisherSubject;
+
     public PublisherDAO()
     {
         _storage = new Storage<Publisher>("publishers.txt");
         _publishers = _storage.Load();
         _nextId = _publishers.Count == 0 ? 0 : _publishers.Max(p => p.Id) + 1;
+        PublisherSubject = new Subject();
     }
 
     private int GenerateId()
@@ -36,6 +40,7 @@ public class PublisherDAO
         publisher.Id = GenerateId();
         _publishers.Add(publisher);
         _storage.Save(_publishers);
+        PublisherSubject.NotifyObservers();
         return publisher;
     }
 
@@ -58,6 +63,7 @@ public class PublisherDAO
         oldPublisher.HeadAuthorId = publisher.HeadAuthorId;
 
         _storage.Save(_publishers);
+        PublisherSubject.NotifyObservers();
         return oldPublisher;
     }
 
@@ -71,6 +77,7 @@ public class PublisherDAO
 
         _publishers.Remove(publisher);
         _storage.Save(_publishers);
+        PublisherSubject.NotifyObservers();
         return publisher;
     }
 

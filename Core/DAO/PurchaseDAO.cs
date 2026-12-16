@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -16,11 +17,14 @@ public class PurchaseDAO
     private readonly Storage<Purchase> _storage;
     private int _nextId;
 
+    public Subject PurchaseSubject;
+
     public PurchaseDAO()
     {
         _storage = new Storage<Purchase>("purchases.txt");
         _purchases = _storage.Load();
         _nextId = _purchases.Count == 0 ? 0 : _purchases.Max(p => p.Id) + 1;
+        PurchaseSubject = new Subject();
     }
 
     private int GenerateId()
@@ -36,6 +40,7 @@ public class PurchaseDAO
         purchase.Id = GenerateId();
         _purchases.Add(purchase);
         _storage.Save(_purchases);
+        PurchaseSubject.NotifyObservers();
         return purchase;
     }
 
@@ -57,6 +62,7 @@ public class PurchaseDAO
         oldPurchase.Comment = purchase.Comment;
 
         _storage.Save(_purchases);
+        PurchaseSubject.NotifyObservers();
         return oldPurchase;
     }
 
@@ -70,6 +76,7 @@ public class PurchaseDAO
 
         _purchases.Remove(purchase);
         _storage.Save(_purchases);
+        PurchaseSubject.NotifyObservers();
         return purchase;
     }
 

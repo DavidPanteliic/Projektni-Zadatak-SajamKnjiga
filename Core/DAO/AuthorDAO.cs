@@ -1,4 +1,5 @@
 ﻿using BookFair.Core.Models;
+using BookFair.Core.Observer;
 using BookFair.Core.Storage;
 
 namespace BookFair.Core.DAO;
@@ -13,11 +14,14 @@ public class AuthorDAO
     private readonly Storage<Author> _storage;
     private int _nextId;
 
+    public Subject AuthorSubject;
+
     public AuthorDAO()
     {
         _storage = new Storage<Author>("authors.txt");
         _authors = _storage.Load();
         _nextId = _authors.Count == 0 ? 0 : _authors.Max(a => a.Id) + 1;
+        AuthorSubject = new Subject();
     }
 
     private int GenerateId()
@@ -36,6 +40,7 @@ public class AuthorDAO
         author.Id = GenerateId();
         _authors.Add(author);
         _storage.Save(_authors);
+        AuthorSubject.NotifyObservers();
         return author;
     }
 
@@ -63,6 +68,7 @@ public class AuthorDAO
         oldAuthor.YearsOfExperience = author.YearsOfExperience;
 
         _storage.Save(_authors);
+        AuthorSubject.NotifyObservers();
         return oldAuthor;
     }
 
@@ -76,6 +82,7 @@ public class AuthorDAO
 
         _authors.Remove(author);
         _storage.Save(_authors);
+        AuthorSubject.NotifyObservers();
         return author;
     }
 
