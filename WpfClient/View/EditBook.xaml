@@ -1,0 +1,104 @@
+﻿<Window x:Class="BookFair.WpfClient.View.EditBook"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:rules="clr-namespace:BookFair.WpfClient.ValidationRules"
+        mc:Ignorable="d"
+        Title="Izmena knjige" Width="520" SizeToContent="Height"
+        ResizeMode="NoResize" WindowStartupLocation="CenterOwner"
+        FocusManager.FocusedElement="{Binding ElementName=IsbnTextBox}">
+    <!-- Source: OISISI, Vezbe 8, ValidationExample/GUI/View/AddVehicle.xaml -->
+    <Window.Resources>
+        <ControlTemplate x:Key="ValidationTemplate">
+            <StackPanel>
+                <AdornedElementPlaceholder x:Name="textBox" />
+                <TextBlock Text="{Binding [0].ErrorContent}" Foreground="Red" />
+            </StackPanel>
+        </ControlTemplate>
+    </Window.Resources>
+    <Grid Margin="15" Validation.Error="Input_Error">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="150"></ColumnDefinition>
+            <ColumnDefinition Width="*"></ColumnDefinition>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+            <RowDefinition Height="Auto"></RowDefinition>
+        </Grid.RowDefinitions>
+        <Label Grid.Row="0" Grid.Column="0">ISBN*</Label>
+        <Label Grid.Row="1" Grid.Column="0">Naziv*</Label>
+        <Label Grid.Row="2" Grid.Column="0">Žanr*</Label>
+        <Label Grid.Row="3" Grid.Column="0">Godina izdanja*</Label>
+        <Label Grid.Row="4" Grid.Column="0">Cena*</Label>
+        <Label Grid.Row="5" Grid.Column="0">Broj strana*</Label>
+        <Label Grid.Row="6" Grid.Column="0">Izdavač*</Label>
+        <TextBox Grid.Row="0" Grid.Column="1" x:Name="IsbnTextBox"
+                 Text="{Binding Path=Book.Isbn, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+        </TextBox>
+        <TextBox Grid.Row="1" Grid.Column="1"
+                 Text="{Binding Path=Book.Title, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+        </TextBox>
+        <TextBox Grid.Row="2" Grid.Column="1"
+                 Text="{Binding Path=Book.Genre, UpdateSourceTrigger=PropertyChanged, ValidatesOnDataErrors=True}"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+        </TextBox>
+        <TextBox Grid.Row="3" Grid.Column="1" x:Name="PublicationYearTextBox"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+            <TextBox.Text>
+                <Binding Path="Book.PublicationYear" UpdateSourceTrigger="PropertyChanged"
+                         ValidatesOnDataErrors="True" NotifyOnValidationError="True">
+                    <Binding.ValidationRules>
+                        <rules:NumberValidationRule />
+                    </Binding.ValidationRules>
+                </Binding>
+            </TextBox.Text>
+        </TextBox>
+        <TextBox Grid.Row="4" Grid.Column="1" x:Name="PriceTextBox"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+            <TextBox.Text>
+                <Binding Path="Book.Price" UpdateSourceTrigger="PropertyChanged" ConverterCulture="en-US"
+                         ValidatesOnDataErrors="True" NotifyOnValidationError="True">
+                    <Binding.ValidationRules>
+                        <rules:NumberValidationRule AllowDecimal="True" />
+                    </Binding.ValidationRules>
+                </Binding>
+            </TextBox.Text>
+        </TextBox>
+        <TextBox Grid.Row="5" Grid.Column="1" x:Name="PageCountTextBox"
+                 Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                 Margin="0 0 0 20">
+            <TextBox.Text>
+                <Binding Path="Book.PageCount" UpdateSourceTrigger="PropertyChanged"
+                         ValidatesOnDataErrors="True" NotifyOnValidationError="True">
+                    <Binding.ValidationRules>
+                        <rules:NumberValidationRule />
+                    </Binding.ValidationRules>
+                </Binding>
+            </TextBox.Text>
+        </TextBox>
+        <ComboBox Grid.Row="6" Grid.Column="1"
+                  ItemsSource="{Binding Publishers}" DisplayMemberPath="Name" SelectedValuePath="Id"
+                  SelectedValue="{Binding Path=Book.PublisherId, ValidatesOnDataErrors=True}"
+                  Validation.ErrorTemplate="{StaticResource ValidationTemplate}"
+                  Margin="0 0 0 20">
+        </ComboBox>
+        <StackPanel Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="ConfirmButton" Width="90" Margin="0 0 10 0" IsDefault="True" Click="Confirm_Click">Potvrdi</Button>
+            <Button Width="90" IsCancel="True" Click="Cancel_Click">Odustani</Button>
+        </StackPanel>
+    </Grid>
+</Window>
