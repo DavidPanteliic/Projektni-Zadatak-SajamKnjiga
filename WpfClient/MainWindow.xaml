@@ -6,19 +6,110 @@
         xmlns:local="clr-namespace:BookFair.WpfClient"
         mc:Ignorable="d"
         Title="Sajam knjiga" WindowStartupLocation="CenterScreen"
-        Closed="Window_Closed">
+        Closed="Window_Closed" KeyDown="Window_KeyDown">
     <DockPanel>
+        <!-- Source: OISISI, Vezbe 7, MVCExample/GUI/MainWindow.xaml -->
         <Menu x:Name="MainMenu" DockPanel.Dock="Top">
+            <MenuItem Header="_File">
+                <MenuItem Header="_New" InputGestureText="Ctrl+N" Click="New_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/new.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Save" InputGestureText="Ctrl+S" Click="Save_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/save.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Open">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/open.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                    <MenuItem Header="_Posetioci" InputGestureText="Ctrl+1" Click="OpenVisitors_Click">
+                        <MenuItem.Icon>
+                            <Image Source="/Images/visitors.png" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Knjige" InputGestureText="Ctrl+3" Click="OpenBooks_Click">
+                        <MenuItem.Icon>
+                            <Image Source="/Images/books.png" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Autori" InputGestureText="Ctrl+2" Click="OpenAuthors_Click">
+                        <MenuItem.Icon>
+                            <Image Source="/Images/authors.png" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                    <MenuItem Header="_Izdavači" InputGestureText="Ctrl+4" Click="OpenPublishers_Click">
+                        <MenuItem.Icon>
+                            <Image Source="/Images/publishers.png" Width="16" Height="16" />
+                        </MenuItem.Icon>
+                    </MenuItem>
+                </MenuItem>
+                <MenuItem Header="_Close" InputGestureText="Alt+F4" Click="Close_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/close.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Edit">
+                <MenuItem Header="_Edit" InputGestureText="Ctrl+E" Click="Edit_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/edit.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+                <MenuItem Header="_Delete" InputGestureText="Ctrl+D" Click="Delete_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/delete.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="_Help">
+                <MenuItem Header="_About" InputGestureText="F1" Click="About_Click">
+                    <MenuItem.Icon>
+                        <Image Source="/Images/about.png" Width="16" Height="16" />
+                    </MenuItem.Icon>
+                </MenuItem>
+            </MenuItem>
         </Menu>
 
         <ToolBar x:Name="MainToolBar" DockPanel.Dock="Top">
         </ToolBar>
 
         <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
+            <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock x:Name="TimeTextBlock" />
+            </StatusBarItem>
+            <Separator DockPanel.Dock="Right" />
+            <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock x:Name="DateTextBlock" />
+            </StatusBarItem>
+            <Separator DockPanel.Dock="Right" />
+            <StatusBarItem>
+                <TextBlock Text="Sajam knjiga" />
+            </StatusBarItem>
+            <Separator />
+            <StatusBarItem>
+                <TextBlock Text="{Binding SelectedItem.Header, ElementName=MainTabControl}" />
+            </StatusBarItem>
         </StatusBar>
 
         <TabControl x:Name="MainTabControl">
             <TabItem x:Name="VisitorsTab" Header="Posetioci">
+                <!-- Source: OISISI, Vezbe 7, MVCExample/GUI/MainWindow.xaml -->
+                <DataGrid x:Name="VisitorsDataGrid"
+                          AutoGenerateColumns="False"
+                          ItemsSource="{Binding Visitors, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedVisitor, UpdateSourceTrigger=PropertyChanged}"
+                          SelectionMode="Single" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Broj članske karte" Binding="{Binding CardNumber}"/>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding FirstName}"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding LastName}"/>
+                        <DataGridTextColumn Header="Adresa" Binding="{Binding FullAddress}"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding StatusText}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
             <TabItem x:Name="AuthorsTab" Header="Autori">
             </TabItem>
