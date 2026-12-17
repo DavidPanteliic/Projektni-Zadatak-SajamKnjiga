@@ -5,8 +5,24 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:BookFair.WpfClient"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="Sajam knjiga" WindowStartupLocation="CenterScreen">
+    <DockPanel>
+        <Menu x:Name="MainMenu" DockPanel.Dock="Top">
+        </Menu>
 
-    </Grid>
+        <ToolBar x:Name="MainToolBar" DockPanel.Dock="Top">
+        </ToolBar>
+
+        <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">
+        </StatusBar>
+
+        <TabControl x:Name="MainTabControl">
+            <TabItem x:Name="VisitorsTab" Header="Posetioci">
+            </TabItem>
+            <TabItem x:Name="AuthorsTab" Header="Autori">
+            </TabItem>
+            <TabItem x:Name="BooksTab" Header="Knjige">
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>
