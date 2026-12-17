@@ -13,4 +13,8 @@
 		<ProjectReference Include="..\Core\Core.csproj" />
 	</ItemGroup>
 
+	<ItemGroup>
+		<Resource Include="Images\*.png" />
+	</ItemGroup>
+
 </Project>
