@@ -241,6 +241,7 @@ public partial class MainWindow : Window, IObserver
                 ShowEditVisitor();
                 break;
             case 1:
+                ShowEditAuthor();
                 break;
             case 2:
                 ShowEditBook();
@@ -371,5 +372,27 @@ public partial class MainWindow : Window, IObserver
         AddAuthor addAuthor = new AddAuthor(_authorController);
         addAuthor.Owner = this;
         addAuthor.ShowDialog();
+    }
+
+    private void ShowEditAuthor()
+    {
+        if (SelectedAuthor == null)
+        {
+            MessageBox.Show("Izaberite autora kog želite da izmenite.", "Izmena autora",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        Author? author = _authorController.GetAuthorById(SelectedAuthor.Id);
+        if (author == null)
+        {
+            MessageBox.Show("Autor više ne postoji.", "Izmena autora",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        EditAuthor editAuthor = new EditAuthor(_authorController, author);
+        editAuthor.Owner = this;
+        editAuthor.ShowDialog();
     }
 }
