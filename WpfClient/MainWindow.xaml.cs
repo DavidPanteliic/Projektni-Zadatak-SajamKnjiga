@@ -18,6 +18,7 @@ public partial class MainWindow : Window, IObserver
     private readonly BookFairContext _context;
     private readonly BookController _bookController;
     private readonly VisitorController _visitorController;
+    private readonly AuthorController _authorController;
     private readonly PublisherController _publisherController;
     private readonly DispatcherTimer _timer;
 
@@ -25,6 +26,8 @@ public partial class MainWindow : Window, IObserver
     public BookDTO? SelectedBook { get; set; }
     public ObservableCollection<VisitorDTO> Visitors { get; set; }
     public VisitorDTO? SelectedVisitor { get; set; }
+    public ObservableCollection<AuthorDTO> Authors { get; set; }
+    public AuthorDTO? SelectedAuthor { get; set; }
 
     public MainWindow()
     {
@@ -36,14 +39,17 @@ public partial class MainWindow : Window, IObserver
         _context = new BookFairContext();
         _bookController = new BookController(_context);
         _visitorController = new VisitorController(_context);
+        _authorController = new AuthorController(_context);
         _publisherController = new PublisherController(_context);
 
         Books = new ObservableCollection<BookDTO>();
         Visitors = new ObservableCollection<VisitorDTO>();
+        Authors = new ObservableCollection<AuthorDTO>();
         DataContext = this;
 
         _bookController.Subscribe(this);
         _visitorController.Subscribe(this);
+        _authorController.Subscribe(this);
         Update();
 
         _timer = new DispatcherTimer();
@@ -66,12 +72,19 @@ public partial class MainWindow : Window, IObserver
         {
             Visitors.Add(new VisitorDTO(visitor));
         }
+
+        Authors.Clear();
+        foreach (Author author in _authorController.GetAllAuthors())
+        {
+            Authors.Add(new AuthorDTO(author));
+        }
     }
 
     private void Window_Closed(object sender, EventArgs e)
     {
         _bookController.Unsubscribe(this);
         _visitorController.Unsubscribe(this);
+        _authorController.Unsubscribe(this);
         _timer.Stop();
     }
 

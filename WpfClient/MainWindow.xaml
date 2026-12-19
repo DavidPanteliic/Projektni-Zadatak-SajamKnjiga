@@ -112,6 +112,20 @@
                 </DataGrid>
             </TabItem>
             <TabItem x:Name="AuthorsTab" Header="Autori">
+                <!-- Source: OISISI, Vezbe 7, MVCExample/GUI/MainWindow.xaml -->
+                <DataGrid x:Name="AuthorsDataGrid"
+                          AutoGenerateColumns="False"
+                          ItemsSource="{Binding Authors, UpdateSourceTrigger=PropertyChanged}"
+                          SelectedItem="{Binding SelectedAuthor, UpdateSourceTrigger=PropertyChanged}"
+                          SelectionMode="Single" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Ime" Binding="{Binding FirstName}"/>
+                        <DataGridTextColumn Header="Prezime" Binding="{Binding LastName}"/>
+                        <DataGridTextColumn Header="Broj lične karte" Binding="{Binding IdCardNumber}"/>
+                        <DataGridTextColumn Header="Datum rođenja" Binding="{Binding DateOfBirth, StringFormat='dd.MM.yyyy.'}"/>
+                        <DataGridTextColumn Header="E-mejl adresa" Binding="{Binding Email}"/>
+                    </DataGrid.Columns>
+                </DataGrid>
             </TabItem>
             <TabItem x:Name="BooksTab" Header="Knjige">
                 <!-- Source: OISISI, Vezbe 7, MVCExample/GUI/MainWindow.xaml -->
