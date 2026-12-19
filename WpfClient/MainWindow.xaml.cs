@@ -257,6 +257,7 @@ public partial class MainWindow : Window, IObserver
                 DeleteVisitor();
                 break;
             case 1:
+                DeleteAuthor();
                 break;
             case 2:
                 break;
@@ -394,5 +395,38 @@ public partial class MainWindow : Window, IObserver
         EditAuthor editAuthor = new EditAuthor(_authorController, author);
         editAuthor.Owner = this;
         editAuthor.ShowDialog();
+    }
+
+    private void DeleteAuthor()
+    {
+        if (SelectedAuthor == null)
+        {
+            MessageBox.Show("Izaberite autora kog želite da obrišete.", "Brisanje autora",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        int authorId = SelectedAuthor.Id;
+        string message = $"Da li ste sigurni da želite da obrišete autora {SelectedAuthor.FirstName} {SelectedAuthor.LastName}?";
+        MessageBoxButton btnMessageBox = MessageBoxButton.YesNo;
+        MessageBoxImage icnMessageBox = MessageBoxImage.Warning;
+        MessageBoxResult result = MessageBox.Show(message, "Brisanje autora", btnMessageBox, icnMessageBox);
+        if (result != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_authorController.Delete(authorId) == null)
+            {
+                MessageBox.Show("Autor više ne postoji.", "Brisanje autora",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Brisanje autora", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }
