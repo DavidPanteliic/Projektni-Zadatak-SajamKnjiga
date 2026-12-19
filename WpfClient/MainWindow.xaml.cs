@@ -225,6 +225,7 @@ public partial class MainWindow : Window, IObserver
                 ShowAddVisitor();
                 break;
             case 1:
+                ShowAddAuthor();
                 break;
             case 2:
                 ShowAddBook();
@@ -363,5 +364,12 @@ public partial class MainWindow : Window, IObserver
         EditBook editBook = new EditBook(_bookController, _publisherController, book);
         editBook.Owner = this;
         editBook.ShowDialog();
+    }
+
+    private void ShowAddAuthor()
+    {
+        AddAuthor addAuthor = new AddAuthor(_authorController);
+        addAuthor.Owner = this;
+        addAuthor.ShowDialog();
     }
 }
