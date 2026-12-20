@@ -29,6 +29,11 @@ public class BookDAO
         return _nextId++;
     }
 
+    private string NormalizeIsbn(string isbn)
+    {
+        return isbn.Trim().Replace("-", "").ToUpperInvariant();
+    }
+
     public Book AddBook(Book book)
     {
         _storage.Validate(book);
@@ -53,7 +58,8 @@ public class BookDAO
         }
 
         _storage.Validate(book);
-        if (_books.Any(b => b.Id != book.Id && b.Isbn == book.Isbn))
+        string normalizedIsbn = NormalizeIsbn(book.Isbn);
+        if (_books.Any(b => b.Id != book.Id && NormalizeIsbn(b.Isbn) == normalizedIsbn))
         {
             throw new InvalidOperationException("Knjiga sa ovim ISBN brojem vec postoji.");
         }
@@ -92,7 +98,8 @@ public class BookDAO
 
     public Book? GetBookByIsbn(string isbn)
     {
-        return _books.Find(b => b.Isbn == isbn);
+        string normalizedIsbn = NormalizeIsbn(isbn);
+        return _books.Find(b => NormalizeIsbn(b.Isbn) == normalizedIsbn);
     }
 
     public List<Book> GetAllBooks()
