@@ -18,6 +18,7 @@ public partial class MainWindow : Window, IObserver
     private readonly BookFairContext _context;
     private readonly BookController _bookController;
     private readonly VisitorController _visitorController;
+    private readonly AuthorController _authorController;
     private readonly PublisherController _publisherController;
     private readonly DispatcherTimer _timer;
 
@@ -25,6 +26,8 @@ public partial class MainWindow : Window, IObserver
     public BookDTO? SelectedBook { get; set; }
     public ObservableCollection<VisitorDTO> Visitors { get; set; }
     public VisitorDTO? SelectedVisitor { get; set; }
+    public ObservableCollection<AuthorDTO> Authors { get; set; }
+    public AuthorDTO? SelectedAuthor { get; set; }
 
     public MainWindow()
     {
@@ -36,14 +39,17 @@ public partial class MainWindow : Window, IObserver
         _context = new BookFairContext();
         _bookController = new BookController(_context);
         _visitorController = new VisitorController(_context);
+        _authorController = new AuthorController(_context);
         _publisherController = new PublisherController(_context);
 
         Books = new ObservableCollection<BookDTO>();
         Visitors = new ObservableCollection<VisitorDTO>();
+        Authors = new ObservableCollection<AuthorDTO>();
         DataContext = this;
 
         _bookController.Subscribe(this);
         _visitorController.Subscribe(this);
+        _authorController.Subscribe(this);
         Update();
 
         _timer = new DispatcherTimer();
@@ -66,12 +72,19 @@ public partial class MainWindow : Window, IObserver
         {
             Visitors.Add(new VisitorDTO(visitor));
         }
+
+        Authors.Clear();
+        foreach (Author author in _authorController.GetAllAuthors())
+        {
+            Authors.Add(new AuthorDTO(author));
+        }
     }
 
     private void Window_Closed(object sender, EventArgs e)
     {
         _bookController.Unsubscribe(this);
         _visitorController.Unsubscribe(this);
+        _authorController.Unsubscribe(this);
         _timer.Stop();
     }
 
@@ -126,6 +139,10 @@ public partial class MainWindow : Window, IObserver
                 break;
             case Key.D4:
                 OpenPublishers();
+                break;
+            case Key.F:
+                SearchTextBox.Focus();
+                SearchTextBox.SelectAll();
                 break;
             default:
                 return;
@@ -184,6 +201,21 @@ public partial class MainWindow : Window, IObserver
         ShowAbout();
     }
 
+    private void Search_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show("Pretraga će biti dostupna u sledećoj kontrolnoj tački.", "Pretraga",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Enter)
+        {
+            Search_Click(sender, e);
+            e.Handled = true;
+        }
+    }
+
     private void OpenPublishers()
     {
         MessageBox.Show("Prozor za upravljanje izdavačima biće dostupan u sledećoj kontrolnoj tački.", "Izdavači",
@@ -212,6 +244,7 @@ public partial class MainWindow : Window, IObserver
                 ShowAddVisitor();
                 break;
             case 1:
+                ShowAddAuthor();
                 break;
             case 2:
                 ShowAddBook();
@@ -227,6 +260,7 @@ public partial class MainWindow : Window, IObserver
                 ShowEditVisitor();
                 break;
             case 1:
+                ShowEditAuthor();
                 break;
             case 2:
                 ShowEditBook();
@@ -242,8 +276,10 @@ public partial class MainWindow : Window, IObserver
                 DeleteVisitor();
                 break;
             case 1:
+                DeleteAuthor();
                 break;
             case 2:
+                DeleteBook();
                 break;
         }
     }
@@ -350,5 +386,100 @@ public partial class MainWindow : Window, IObserver
         EditBook editBook = new EditBook(_bookController, _publisherController, book);
         editBook.Owner = this;
         editBook.ShowDialog();
+    }
+
+    private void DeleteBook()
+    {
+        if (SelectedBook == null)
+        {
+            MessageBox.Show("Izaberite knjigu koju želite da obrišete.", "Brisanje knjige",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        int bookId = SelectedBook.Id;
+        string message = $"Da li ste sigurni da želite da obrišete knjigu {SelectedBook.Title}?";
+        MessageBoxButton btnMessageBox = MessageBoxButton.YesNo;
+        MessageBoxImage icnMessageBox = MessageBoxImage.Warning;
+        MessageBoxResult result = MessageBox.Show(message, "Brisanje knjige", btnMessageBox, icnMessageBox);
+        if (result != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_bookController.Delete(bookId) == null)
+            {
+                MessageBox.Show("Knjiga više ne postoji.", "Brisanje knjige",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Brisanje knjige", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void ShowAddAuthor()
+    {
+        AddAuthor addAuthor = new AddAuthor(_authorController);
+        addAuthor.Owner = this;
+        addAuthor.ShowDialog();
+    }
+
+    private void ShowEditAuthor()
+    {
+        if (SelectedAuthor == null)
+        {
+            MessageBox.Show("Izaberite autora kog želite da izmenite.", "Izmena autora",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        Author? author = _authorController.GetAuthorById(SelectedAuthor.Id);
+        if (author == null)
+        {
+            MessageBox.Show("Autor više ne postoji.", "Izmena autora",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+
+        EditAuthor editAuthor = new EditAuthor(_authorController, author);
+        editAuthor.Owner = this;
+        editAuthor.ShowDialog();
+    }
+
+    private void DeleteAuthor()
+    {
+        if (SelectedAuthor == null)
+        {
+            MessageBox.Show("Izaberite autora kog želite da obrišete.", "Brisanje autora",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        int authorId = SelectedAuthor.Id;
+        string message = $"Da li ste sigurni da želite da obrišete autora {SelectedAuthor.FirstName} {SelectedAuthor.LastName}?";
+        MessageBoxButton btnMessageBox = MessageBoxButton.YesNo;
+        MessageBoxImage icnMessageBox = MessageBoxImage.Warning;
+        MessageBoxResult result = MessageBox.Show(message, "Brisanje autora", btnMessageBox, icnMessageBox);
+        if (result != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_authorController.Delete(authorId) == null)
+            {
+                MessageBox.Show("Autor više ne postoji.", "Brisanje autora",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Brisanje autora", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 }

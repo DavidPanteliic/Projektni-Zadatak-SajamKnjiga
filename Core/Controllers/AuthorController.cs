@@ -2,6 +2,7 @@
 using BookFair.Core.DAO;
 using BookFair.Core.Models;
 using BookFair.Core.Observer;
+using BookFair.Core.Serialization;
 using BookFair.Core.Services;
 
 namespace BookFair.Core.Controllers;
@@ -10,6 +11,7 @@ public class AuthorController
 {
     private readonly AuthorDAO _authorDao;
     private readonly AddressDAO _addressDao;
+    private readonly VisitorDAO _visitorDao;
     private readonly BookAuthorDAO _bookAuthorDao;
     private readonly PublisherDAO _publisherDao;
 
@@ -17,6 +19,7 @@ public class AuthorController
     {
         _authorDao = context.AuthorDao;
         _addressDao = context.AddressDao;
+        _visitorDao = context.VisitorDao;
         _bookAuthorDao = context.BookAuthorDao;
         _publisherDao = context.PublisherDao;
     }
@@ -31,21 +34,36 @@ public class AuthorController
         return _authorDao.GetAuthorById(id);
     }
 
-    public Author Add(Author author)
+    public Author Add(Author author, Address address)
     {
-        CheckAddress(author.AddressId);
+        if (_authorDao.GetAuthorByIdCardNumber(author.IdCardNumber) is not null)
+        {
+            throw new InvalidOperationException("Autor sa ovim brojem licne karte vec postoji.");
+        }
+
+        CheckSerialization(author, address);
+
+        author.AddressId = _addressDao.AddAddress(address).Id;
         return _authorDao.AddAuthor(author);
     }
 
-    public Author? Update(Author author)
+    public Author? Update(Author author, Address address)
     {
-        if (_authorDao.GetAuthorById(author.Id) is null)
+        Author? oldAuthor = _authorDao.GetAuthorById(author.Id);
+        if (oldAuthor is null)
         {
             return null;
         }
 
-        CheckAddress(author.AddressId);
+        if (_authorDao.GetAllAuthors().Any(a => a.Id != author.Id && a.IdCardNumber == author.IdCardNumber))
+        {
+            throw new InvalidOperationException("Autor sa ovim brojem licne karte vec postoji.");
+        }
+
         CheckHeadAuthorExperience(author);
+        CheckSerialization(author, address);
+
+        author.AddressId = SaveAddress(oldAuthor, address);
         return _authorDao.UpdateAuthor(author);
     }
 
@@ -70,12 +88,43 @@ public class AuthorController
         _authorDao.AuthorSubject.Unsubscribe(observer);
     }
 
-    private void CheckAddress(int addressId)
+    private int SaveAddress(Author oldAuthor, Address address)
     {
-        if (_addressDao.GetAddressById(addressId) is null)
+        Address? oldAddress = _addressDao.GetAddressById(oldAuthor.AddressId);
+        if (oldAddress is not null && IsSameAddress(oldAddress, address))
         {
-            throw new InvalidOperationException($"Adresa sa ID {addressId} ne postoji.");
+            return oldAddress.Id;
         }
+
+        if (oldAddress is null || IsAddressShared(oldAddress.Id, oldAuthor.Id))
+        {
+            return _addressDao.AddAddress(address).Id;
+        }
+
+        address.Id = oldAddress.Id;
+        _addressDao.UpdateAddress(address);
+        return oldAddress.Id;
+    }
+
+    private bool IsSameAddress(Address first, Address second)
+    {
+        return first.Street == second.Street
+            && first.Number == second.Number
+            && first.City == second.City
+            && first.Country == second.Country;
+    }
+
+    private bool IsAddressShared(int addressId, int authorId)
+    {
+        bool usedByAuthor = _authorDao.GetAllAuthors().Any(a => a.Id != authorId && a.AddressId == addressId);
+        bool usedByVisitor = _visitorDao.GetAllVisitors().Any(v => v.AddressId == addressId);
+        return usedByAuthor || usedByVisitor;
+    }
+
+    private void CheckSerialization(Author author, Address address)
+    {
+        new Serializer<Author>().Validate(author);
+        new Serializer<Address>().Validate(address);
     }
 
     private void CheckHeadAuthorExperience(Author author)
