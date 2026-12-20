@@ -74,6 +74,21 @@
         </Menu>
 
         <ToolBar x:Name="MainToolBar" DockPanel.Dock="Top">
+            <Button ToolTip="Novi entitet (Ctrl+N)" Click="New_Click">
+                <Image Source="/Images/new.png" Width="24" Height="24" />
+            </Button>
+            <Button ToolTip="Izmena označenog entiteta (Ctrl+E)" Click="Edit_Click">
+                <Image Source="/Images/edit.png" Width="24" Height="24" />
+            </Button>
+            <Button ToolTip="Brisanje označenog entiteta (Ctrl+D)" Click="Delete_Click">
+                <Image Source="/Images/delete.png" Width="24" Height="24" />
+            </Button>
+            <Separator />
+            <TextBox x:Name="SearchTextBox" Width="200" Margin="5 0" VerticalContentAlignment="Center"
+                     ToolTip="Kriterijum pretrage (Ctrl+F za prelazak u polje)" KeyDown="SearchTextBox_KeyDown" />
+            <Button ToolTip="Pretraga aktivnog taba (Enter u polju za pretragu)" Click="Search_Click">
+                <Image Source="/Images/search.png" Width="24" Height="24" />
+            </Button>
         </ToolBar>
 
         <StatusBar x:Name="MainStatusBar" DockPanel.Dock="Bottom">

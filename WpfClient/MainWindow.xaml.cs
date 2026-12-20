@@ -140,6 +140,10 @@ public partial class MainWindow : Window, IObserver
             case Key.D4:
                 OpenPublishers();
                 break;
+            case Key.F:
+                SearchTextBox.Focus();
+                SearchTextBox.SelectAll();
+                break;
             default:
                 return;
         }
@@ -195,6 +199,21 @@ public partial class MainWindow : Window, IObserver
     private void About_Click(object sender, RoutedEventArgs e)
     {
         ShowAbout();
+    }
+
+    private void Search_Click(object sender, RoutedEventArgs e)
+    {
+        MessageBox.Show("Pretraga će biti dostupna u sledećoj kontrolnoj tački.", "Pretraga",
+            MessageBoxButton.OK, MessageBoxImage.Information);
+    }
+
+    private void SearchTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers == ModifierKeys.None && e.Key == Key.Enter)
+        {
+            Search_Click(sender, e);
+            e.Handled = true;
+        }
     }
 
     private void OpenPublishers()
