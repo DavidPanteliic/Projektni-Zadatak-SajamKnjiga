@@ -260,6 +260,7 @@ public partial class MainWindow : Window, IObserver
                 DeleteAuthor();
                 break;
             case 2:
+                DeleteBook();
                 break;
         }
     }
@@ -366,6 +367,39 @@ public partial class MainWindow : Window, IObserver
         EditBook editBook = new EditBook(_bookController, _publisherController, book);
         editBook.Owner = this;
         editBook.ShowDialog();
+    }
+
+    private void DeleteBook()
+    {
+        if (SelectedBook == null)
+        {
+            MessageBox.Show("Izaberite knjigu koju želite da obrišete.", "Brisanje knjige",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        int bookId = SelectedBook.Id;
+        string message = $"Da li ste sigurni da želite da obrišete knjigu {SelectedBook.Title}?";
+        MessageBoxButton btnMessageBox = MessageBoxButton.YesNo;
+        MessageBoxImage icnMessageBox = MessageBoxImage.Warning;
+        MessageBoxResult result = MessageBox.Show(message, "Brisanje knjige", btnMessageBox, icnMessageBox);
+        if (result != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_bookController.Delete(bookId) == null)
+            {
+                MessageBox.Show("Knjiga više ne postoji.", "Brisanje knjige",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            MessageBox.Show(ex.Message, "Brisanje knjige", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
     }
 
     private void ShowAddAuthor()
